@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -13,6 +13,8 @@
 <title>Gym</title>
 <style>
 :root{--bg:#121214;--card:#1c1c1f;--line:#2a2a2e;--ink:#fff;--gray:#ffffffb3;--mute:#ffffff73;--acc:#f4ce23}
+html,body,button,*{touch-action:manipulation}
+html,body{-webkit-text-size-adjust:100%}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,system-ui,sans-serif}
 body{padding:env(safe-area-inset-top) 0 calc(84px + env(safe-area-inset-bottom))}
@@ -211,6 +213,7 @@ document.addEventListener("input",e=>{
   else if(t.dataset.f){S.program[edDay][+t.dataset.i][t.dataset.f]=t.value;save()}
 });
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)render()});
+["gesturestart","gesturechange"].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 render();
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
