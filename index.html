@@ -93,6 +93,9 @@ textarea{width:100%;min-height:100px;background:var(--card);color:var(--ink);bor
 .pb{height:6px;border-radius:3px;background:#ffffff1f;margin-top:10px;overflow:hidden}.pb i{display:block;height:100%;background:var(--acc);border-radius:3px;transition:width .3s}
 h1{letter-spacing:-.5px}
 .toast{bottom:calc(76px + env(safe-area-inset-bottom))}
+.kg{flex:none;display:flex;align-items:center;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:0 8px 0 0;height:44px}
+.kg input{width:52px;min-height:40px;border:0;background:none;text-align:right;padding:0 2px;font-weight:700}
+.kg span{color:var(--mute);font-size:13px}
 .note{color:var(--mute);font-size:13px;margin:10px 2px}
 </style>
 </head>
@@ -118,6 +121,14 @@ let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 const uid=()=>Math.random().toString(36).slice(2,9);
 const defProgram=()=>Object.fromEntries(Object.entries(DEF).map(([d,l])=>[d,l.map(([n,s,r])=>({id:uid(),n,s,r}))]));
 if(!S||!S.program)S={program:defProgram(),done:{},food:{},custom:[]};
+S.log=S.log||{};
+const lk=n=>n.trim().toLocaleLowerCase("tr");
+const hist=n=>(S.log[lk(n)]||[]).slice().sort((a,b)=>a.d<b.d?-1:1);
+const todayKg=n=>{const h=hist(n),t=ymd(now());const e=h.find(x=>x.d===t);return e?e.kg:""};
+const prevKg=n=>{const t=ymd(now()),h=hist(n).filter(x=>x.d!==t);return h.length?h[h.length-1].kg:null};
+const setKg=(n,v)=>{const k=lk(n),t=ymd(now()),a=(S.log[k]=S.log[k]||[]).filter(x=>x.d!==t);if(v>0)a.push({d:t,kg:v});S.log[k]=a;save()};
+const kgf=v=>String(Math.round(v*10)/10).replace(".",",");
+function spark(h){if(h.length<2)return"";const v=h.slice(-12).map(x=>x.kg),mn=Math.min(...v),mx=Math.max(...v),r=mx-mn||1,w=70,H=28;const pts=v.map((y,i)=>[4+i/(v.length-1)*(w-8),H-3-(y-mn)/r*(H-6)]);return `<svg width="${w}" height="${H}" viewBox="0 0 ${w} ${H}" style="flex:none"><polyline points="${pts.map(p=>p.join(",")).join(" ")}" fill="none" stroke="#f4ce23" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${pts[pts.length-1][0]}" cy="${pts[pts.length-1][1]}" r="3" fill="#f4ce23"/></svg>`}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
 const pad=n=>String(n).padStart(2,"0"),ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
@@ -143,8 +154,9 @@ function gym(){
   return `<h1>${DAYS[sel]}</h1><div class="sub">${list.length?`Bugün ${fin.length} / ${list.length} · `:""}Bu hafta ${all.length-left} / ${all.length}</div><div class="pb"><i style="width:${list.length?fin.length/list.length*100:0}%"></i></div>
   <div class="days">${SH.map((d,i)=>{const l=S.program[i]||[],r=l.filter(x=>!done.includes(x.id)).length;return `<button class="day ${i===sel?"on":""} ${i===dow(now())?"today":""}" data-day="${i}">${d}<small>${l.length?(r?r:"✓"):"–"}</small></button>`}).join("")}</div>
   <div class="card">${!list.length?`<div class="empty"><b>Dinlenme günü</b>Bugün antrenman yok.</div>`:!open.length?`<div class="empty"><b>Gün tamam</b>${list.length} hareketin hepsi bitti.</div>`:
-  open.map(x=>`<div class="row" data-id="${x.id}"><div class="grow"><div class="nm">${esc(x.n)}</div><div class="meta">${esc(x.s)}${x.r?" · "+esc(x.r):""}</div></div><button class="tick" data-done="${x.id}" aria-label="${esc(x.n)} bitti">${CHECK}</button></div>`).join("")}
-  ${fin.length?`<details><summary>Tamamlananlar (${fin.length})</summary>${fin.map(x=>`<div class="row"><div class="grow done">${esc(x.n)}</div><button class="btn q sm" data-undone="${x.id}">Geri al</button></div>`).join("")}</details>`:""}</div>`;
+  open.map(x=>{const pk=prevKg(x.n);return `<div class="row" data-id="${x.id}"><div class="grow"><div class="nm">${esc(x.n)}</div><div class="meta">${esc(x.s)}${x.r?" · "+esc(x.r):""}${pk!=null?` · <span style="color:var(--ink)">son ${kgf(pk)} kg</span>`:""}</div></div><label class="kg"><input data-kg="${esc(x.n)}" inputmode="decimal" placeholder="${pk!=null?kgf(pk):"–"}" value="${todayKg(x.n)!==""?kgf(todayKg(x.n)):""}"><span>kg</span></label><button class="tick" data-done="${x.id}" aria-label="${esc(x.n)} bitti">${CHECK}</button></div>`}).join("")}
+  ${fin.length?`<details><summary>Tamamlananlar (${fin.length})</summary>${fin.map(x=>`<div class="row"><div class="grow done">${esc(x.n)}${todayKg(x.n)!==""?` · ${kgf(todayKg(x.n))} kg`:""}</div><button class="btn q sm" data-undone="${x.id}">Geri al</button></div>`).join("")}</details>`:""}</div>
+  ${(()=>{const r=list.filter(x=>hist(x.n).length);return r.length?`<h2>Gelişim</h2><div class="card">${r.map(x=>{const h=hist(x.n),a=h[0].kg,b=h[h.length-1].kg,d=b-a;return `<div class="row"><div class="grow"><div class="nm">${esc(x.n)}</div><div class="meta">${h.length} kayıt · ilk ${kgf(a)} kg${d?` · <span style="white-space:nowrap;color:${d>0?"#4cd964":"#ff6b6b"}">${d>0?"+":""}${kgf(d)} kg</span>`:""}</div></div>${spark(h)}<b style="flex:none;min-width:58px;text-align:right">${kgf(b)} kg</b></div>`}).join("")}</div>`:""})()}`;
 }
 
 let q="",qty=1,pick=null,gr=100;
@@ -222,6 +234,7 @@ document.addEventListener("click",e=>{
 });
 document.addEventListener("input",e=>{
   const t=e.target;
+  if(t.dataset.kg!=null){setKg(t.dataset.kg,parseFloat(t.value.replace(",","."))||0);return}
   if(t.id==="gr"){gr=parseFloat(t.value.replace(",","."))||0;$("kcv").textContent=fmt(per100(pick)*gr/100);upMac()}
   else if(t.id==="qty"){upMac()}
   else if(t.id==="q"){q=t.value;if(pick){pick=null;render();const i=$("q");i.focus();i.setSelectionRange(q.length,q.length);suggest();return}q=t.value;pick=null;$("unit").textContent="Listeden seç ya da adı ve kcal'yi kendin yaz.";suggest()}
