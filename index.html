@@ -17,7 +17,9 @@ html,body,button,*{touch-action:manipulation}
 html,body{-webkit-text-size-adjust:100%}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,system-ui,sans-serif}
-body{padding:env(safe-area-inset-top) 0 calc(84px + env(safe-area-inset-bottom))}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+#sc{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:24px}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
 input,select{font-size:16px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:0 12px;min-height:44px;width:100%}
@@ -79,7 +81,7 @@ details summary{padding:14px;color:var(--gray);cursor:pointer}
 .ed .f1{grid-column:1/-1;font-weight:600}
 .ed .line{gap:6px}
 .mv{width:36px;height:36px;border-radius:8px;background:var(--line);color:var(--gray)}
-nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#121214f2;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+nav{flex:none;display:flex;background:#121214f2;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 nav button{flex:1;padding:10px 0 8px;color:var(--mute);font-size:12px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:2px}
 nav button svg{width:24px;height:24px}
 nav button.on{color:var(--acc)}
@@ -95,7 +97,7 @@ h1{letter-spacing:-.5px}
 </style>
 </head>
 <body>
-<main class="wrap" id="app"></main>
+<div id="sc"><main class="wrap" id="app"></main></div>
 <nav id="nav"></nav>
 <div class="toast" id="toast"><span id="tmsg"></span><button class="btn sm" id="tundo">Geri al</button></div>
 
@@ -192,12 +194,12 @@ function ed(){
   <textarea id="bk"></textarea><div class="line" style="margin-top:8px"><button class="btn q sm" id="exp">Yedeği göster</button><button class="btn q sm" id="imp">Yükle</button><button class="btn q sm" id="rst">Programı sıfırla</button></div>`;
 }
 
-function render(){const y=scrollY;$("app").innerHTML=tab==="gym"?gym():tab==="kal"?kal():ed();nav();if(tab==="kal")suggest();scrollTo(0,y)}
+function render(){const y=$("sc").scrollTop;$("app").innerHTML=tab==="gym"?gym():tab==="kal"?kal():ed();nav();if(tab==="kal")suggest();$("sc").scrollTop=y}
 function toast(m,id){last=id;$("tmsg").textContent=m;$("toast").classList.add("on");clearTimeout(tt);tt=setTimeout(()=>$("toast").classList.remove("on"),4000)}
 
 document.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;const d=b.dataset;
-  if(d.tab){tab=d.tab;scrollTo(0,0);render()}
+  if(d.tab){tab=d.tab;render();$("sc").scrollTop=0}
   else if(d.day){sel=+d.day;render()}
   else if(d.edday){edDay=+d.edday;render()}
   else if(d.done){const r=b.closest(".row"),n=r.querySelector(".nm").textContent;doneSet().push(d.done);save();r.classList.add("out");setTimeout(render,250);toast(n+" bitti",d.done)}
