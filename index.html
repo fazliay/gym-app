@@ -130,6 +130,7 @@ const setKg=(n,v)=>{const k=lk(n),t=ymd(now()),a=(S.log[k]=S.log[k]||[]).filter(
 const kgf=v=>String(Math.round(v*10)/10).replace(".",",");
 function spark(h){if(h.length<2)return"";const v=h.slice(-12).map(x=>x.kg),mn=Math.min(...v),mx=Math.max(...v),r=mx-mn||1,w=70,H=28;const pts=v.map((y,i)=>[4+i/(v.length-1)*(w-8),H-3-(y-mn)/r*(H-6)]);return `<svg width="${w}" height="${H}" viewBox="0 0 ${w} ${H}" style="flex:none"><polyline points="${pts.map(p=>p.join(",")).join(" ")}" fill="none" stroke="#f4ce23" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${pts[pts.length-1][0]}" cy="${pts[pts.length-1][1]}" r="3" fill="#f4ce23"/></svg>`}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+if(!S.imp1){[["2026-12-15",2851,171,388,79,"Salı"],["2026-12-16",2649,155,339,89,"Çarşamba"],["2026-12-17",3072,157,329,87,"Perşembe"]].forEach(([d,k,p,c,f,n])=>{(S.food[d]=S.food[d]||[]).push({n:n+" günü toplamı (ChatGPT kaydı)",k,q:1,p,c,f})});S.imp1=1;save()}
 
 const pad=n=>String(n).padStart(2,"0"),ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
 const now=()=>new Date(),dow=d=>(d.getDay()+6)%7;
