@@ -81,8 +81,8 @@ details summary{padding:14px;color:var(--gray);cursor:pointer}
 .ed .f1{grid-column:1/-1;font-weight:600}
 .ed .line{gap:6px}
 .mv{width:36px;height:36px;border-radius:8px;background:var(--line);color:var(--gray)}
-nav{flex:none;display:flex;background:#121214f2;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-nav button{flex:1;padding:10px 0 8px;color:var(--mute);font-size:12px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav{flex:none;display:flex;background:#121214f2;border-top:1px solid var(--line);padding-bottom:max(4px,calc(env(safe-area-inset-bottom) - 16px));backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+nav button{flex:1;padding:8px 0 4px;color:var(--mute);font-size:12px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:2px}
 nav button svg{width:24px;height:24px}
 nav button.on{color:var(--acc)}
 .toast{visibility:hidden;position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translate(-50%,160px);background:#2c2c30;border-radius:12px;padding:8px 8px 8px 16px;display:flex;gap:12px;align-items:center;transition:transform .25s;max-width:calc(100% - 32px);z-index:9}
