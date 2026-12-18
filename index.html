@@ -24,8 +24,13 @@ h1{font-size:34px;margin:16px 0 2px;line-height:1.1}
 h2{font-size:20px;margin:24px 0 8px}
 .sub{color:var(--gray);font-size:15px}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:14px 0;scrollbar-width:none}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;padding:14px 0}
+.day{min-height:52px;border-radius:14px;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-weight:600;font-size:14px;position:relative}
+.day small{font-size:12px;font-weight:500;color:var(--mute)}
+.day.on{background:var(--ink);color:var(--bg)}.day.on small{color:#0009}
+.day.today::after{content:"";position:absolute;top:4px;right:4px;width:6px;height:6px;border-radius:3px;background:var(--acc)}
 .chips::-webkit-scrollbar{display:none}
-.chip{flex:none;min-height:40px;padding:0 14px;border-radius:20px;background:var(--card);font-weight:600;font-size:15px}
+.chip{flex:none;white-space:nowrap;min-height:40px;padding:0 14px;border-radius:20px;background:var(--card);font-weight:600;font-size:15px}
 .chip small{font-weight:400;color:var(--mute);margin-left:4px}
 .chip.on{background:var(--ink);color:var(--bg)}.chip.on small{color:#0008}
 .card{background:var(--card);border-radius:16px;overflow:hidden}
@@ -40,7 +45,7 @@ h2{font-size:20px;margin:24px 0 8px}
 .tick svg{width:22px;height:22px;stroke:var(--gray)}
 .empty{padding:28px 16px;text-align:center;color:var(--gray)}
 .empty b{display:block;font-size:22px;color:var(--ink);margin-bottom:4px}
-.btn{min-height:44px;padding:0 16px;border-radius:22px;background:var(--acc);color:#121214;font-weight:700}
+.btn{flex:none;white-space:nowrap;min-height:44px;padding:0 16px;border-radius:22px;background:var(--acc);color:#121214;font-weight:700}
 .btn.q{background:none;border:1px solid #ffffff40;color:var(--ink);font-weight:600}
 .btn.sm{min-height:36px;padding:0 12px;font-size:14px}
 .x{flex:none;width:36px;height:36px;border-radius:50%;color:var(--mute);font-size:20px}
@@ -63,17 +68,22 @@ details summary{padding:14px;color:var(--gray);cursor:pointer}
 .list button span{color:var(--gray);font-size:14px}
 .qty{display:flex;align-items:center;gap:4px}
 .qty button{width:40px;height:44px;border-radius:10px;background:var(--line);font-size:20px}
-.qty input{width:64px;text-align:center;padding:0}
-.ed .row{flex-wrap:wrap}
+.qty input{width:56px;text-align:center;padding:0}
+.qty{flex:none}
+.btn.full{width:100%}
+.ed .row{display:grid;grid-template-columns:1fr 1fr auto;gap:8px}
 .ed input{min-height:40px}
-.ed .f1{flex:2 1 180px}.ed .f2{flex:1 1 80px}.ed .f3{flex:1 1 100px}
+.ed .f1{grid-column:1/-1;font-weight:600}
+.ed .line{gap:6px}
 .mv{width:36px;height:36px;border-radius:8px;background:var(--line);color:var(--gray)}
 nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#121214f2;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 nav button{flex:1;padding:10px 0 8px;color:var(--mute);font-size:12px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:2px}
 nav button svg{width:24px;height:24px}
 nav button.on{color:var(--acc)}
-.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translate(-50%,160px);background:#2c2c30;border-radius:12px;padding:8px 8px 8px 16px;display:flex;gap:12px;align-items:center;transition:transform .25s;max-width:calc(100% - 32px);z-index:9}
-.toast.on{transform:translate(-50%,0)}
+.toast{visibility:hidden;position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translate(-50%,160px);background:#2c2c30;border-radius:12px;padding:8px 8px 8px 16px;display:flex;gap:12px;align-items:center;transition:transform .25s;max-width:calc(100% - 32px);z-index:9}
+.toast.on{visibility:visible;transform:translate(-50%,0)}
+#tmsg{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wk{display:flex;justify-content:space-between;align-items:center;gap:12px}
 textarea{width:100%;min-height:100px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;font:13px monospace}
 .note{color:var(--mute);font-size:13px;margin:10px 2px}
 </style>
@@ -123,7 +133,7 @@ function gym(){
   const done=doneSet(),list=S.program[sel]||[],open=list.filter(x=>!done.includes(x.id)),fin=list.filter(x=>done.includes(x.id));
   const all=Object.values(S.program).flat(),left=all.filter(x=>!done.includes(x.id)).length;
   return `<h1>${DAYS[sel]}</h1><div class="sub">Bu hafta ${all.length-left} / ${all.length} hareket bitti · her pazartesi sıfırlanır</div>
-  <div class="chips">${SH.map((d,i)=>{const l=S.program[i]||[],r=l.filter(x=>!done.includes(x.id)).length;return `<button class="chip ${i===sel?"on":""}" data-day="${i}">${d}${i===dow(now())?" •":""}<small>${l.length?(r?r:"✓"):"–"}</small></button>`}).join("")}</div>
+  <div class="days">${SH.map((d,i)=>{const l=S.program[i]||[],r=l.filter(x=>!done.includes(x.id)).length;return `<button class="day ${i===sel?"on":""} ${i===dow(now())?"today":""}" data-day="${i}">${d}<small>${l.length?(r?r:"✓"):"–"}</small></button>`}).join("")}</div>
   <div class="card">${!list.length?`<div class="empty"><b>Dinlenme günü</b>Bugün antrenman yok.</div>`:!open.length?`<div class="empty"><b>Gün tamam</b>${list.length} hareketin hepsi bitti.</div>`:
   open.map(x=>`<div class="row" data-id="${x.id}"><div class="grow"><div class="nm">${esc(x.n)}</div><div class="meta">${esc(x.s)}${x.r?" · "+esc(x.r):""}</div></div><button class="tick" data-done="${x.id}" aria-label="${esc(x.n)} bitti">${CHECK}</button></div>`).join("")}
   ${fin.length?`<details><summary>Tamamlananlar (${fin.length})</summary>${fin.map(x=>`<div class="row"><div class="grow done">${esc(x.n)}</div><button class="btn q sm" data-undone="${x.id}">Geri al</button></div>`).join("")}</details>`:""}</div>`;
@@ -139,14 +149,14 @@ function kal(){
   <div class="card"><div class="add">
     <div class="sugg"><input id="q" placeholder="Ne yedin? (örn. yumurta)" autocomplete="off" value="${esc(q)}"><div id="list"></div></div>
     <div class="line"><div class="qty"><button data-q="-1">−</button><input id="qty" inputmode="decimal" value="${qty}"><button data-q="1">+</button></div>
-    <input id="kc" inputmode="numeric" placeholder="kcal (1 porsiyon)" value="${pick?pick[2]:""}"><button class="btn" id="add">Ekle</button></div>
+    <input id="kc" inputmode="numeric" placeholder="kcal / porsiyon" value="${pick?pick[2]:""}"></div><button class="btn full" id="add">Ekle</button>
     <div class="note" id="unit" style="margin:0">${pick?"1 porsiyon = "+esc(pick[1]):"Listeden seç ya da adı ve kcal'yi kendin yaz."}</div>
   </div>
   ${items.map((f,i)=>`<div class="row"><div class="grow"><div class="nm">${esc(f.n)}</div><div class="meta">${f.q} × ${fmt(f.k)} kcal</div></div><b>${fmt(f.k*f.q)}</b><button class="x" data-del="${i}" aria-label="Sil">×</button></div>`).join("")}</div>
   <h2>Bu hafta</h2>
   <div class="grid2"><div class="stat"><small>Toplam</small><b>${fmt(s.sum)} kcal</b></div><div class="stat"><small>Günlük ortalama</small><b>${s.n?fmt(s.avg)+" kcal":"–"}</b></div></div>
   <div class="bars">${v.map((x,i)=>`<div class="bar ${i===d?"t":x?"f":""}"><em>${x?fmt(x):""}</em><i style="height:${Math.max(16,x/top*100)}px"></i><span>${SH[i]}</span></div>`).join("")}</div>
-  <h2>Önceki haftalar</h2><div class="card">${past.map(p=>`<div class="row"><div class="grow">${p.b===1?"Geçen hafta":p.b+" hafta önce"}</div><span class="sub">${p.s.n?"toplam "+fmt(p.s.sum)+" · ort. "+fmt(p.s.avg):"kayıt yok"}</span></div>`).join("")}</div>
+  <h2>Önceki haftalar</h2><div class="card">${past.map(p=>`<div class="row wk"><div>${p.b===1?"Geçen hafta":p.b+" hafta önce"}</div><span class="sub" style="text-align:right">${p.s.n?"toplam "+fmt(p.s.sum)+" · ort. "+fmt(p.s.avg):"kayıt yok"}</span></div>`).join("")}</div>
   <p class="note">Listedeki kaloriler yaklaşık değerlerdir. Kendi yemeklerin "Düzenle" sekmesinden eklenebilir.</p>`;
 }
 function suggest(){
@@ -159,11 +169,11 @@ function suggest(){
 function ed(){
   const l=S.program[edDay]||[];
   return `<h1>Düzenle</h1><div class="sub">Programını değiştir, değişiklikler hemen kaydedilir.</div>
-  <div class="chips">${SH.map((d,i)=>`<button class="chip ${i===edDay?"on":""}" data-edday="${i}">${d}<small>${(S.program[i]||[]).length}</small></button>`).join("")}</div>
+  <div class="days">${SH.map((d,i)=>`<button class="day ${i===edDay?"on":""}" data-edday="${i}">${d}<small>${(S.program[i]||[]).length}</small></button>`).join("")}</div>
   <div class="card ed">${l.map((x,i)=>`<div class="row"><input class="f1" data-f="n" data-i="${i}" value="${esc(x.n)}" placeholder="Hareket"><input class="f2" data-f="s" data-i="${i}" value="${esc(x.s)}" placeholder="2x6-8"><input class="f3" data-f="r" data-i="${i}" value="${esc(x.r)}" placeholder="RIR1"><div class="line"><button class="mv" data-mv="${i}" data-dir="-1" aria-label="Yukarı">↑</button><button class="mv" data-mv="${i}" data-dir="1" aria-label="Aşağı">↓</button><button class="x" data-rm="${i}" aria-label="Sil">×</button></div></div>`).join("")||`<div class="empty">Bu gün boş (dinlenme günü).</div>`}
   <div class="add"><button class="btn q" id="addEx">+ Hareket ekle</button></div></div>
   <h2>Kendi yemeklerin</h2><div class="card">${S.custom.map((c,i)=>`<div class="row"><div class="grow"><div class="nm">${esc(c.n)}</div><div class="meta">${esc(c.u)} · ${c.k} kcal</div></div><button class="x" data-rmf="${i}" aria-label="Sil">×</button></div>`).join("")}
-  <div class="add"><input id="fn" placeholder="Yemek adı"><div class="line"><input id="fu" placeholder="Porsiyon (örn. 1 kase)"><input id="fk" inputmode="numeric" placeholder="kcal"></div><button class="btn q" id="addF">+ Yemek ekle</button></div></div>
+  <div class="add"><input id="fn" placeholder="Yemek adı"><div class="line"><input id="fu" placeholder="Porsiyon"><input id="fk" inputmode="numeric" placeholder="kcal"></div><button class="btn q" id="addF">+ Yemek ekle</button></div></div>
   <h2>Yedek</h2><p class="note">Verilerin sadece bu telefonda duruyor. Yedek almak için metni kopyalayıp bir notta sakla; geri yüklemek için kutuya yapıştırıp "Yükle"ye bas.</p>
   <textarea id="bk"></textarea><div class="line" style="margin-top:8px"><button class="btn q sm" id="exp">Yedeği göster</button><button class="btn q sm" id="imp">Yükle</button><button class="btn q sm" id="rst">Programı sıfırla</button></div>`;
 }
@@ -199,6 +209,7 @@ document.addEventListener("input",e=>{
 });
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)render()});
 render();
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 }
 </script>
