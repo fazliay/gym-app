@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="tr"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="To Do">
+<meta name="theme-color" content="#0f1115">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.png">
+<title>To Do</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;touch-action:manipulation}
+body{display:flex;flex-direction:column;background:#0f1115;color:#eef0f4;font:16px -apple-system,system-ui,sans-serif;padding-top:env(safe-area-inset-top)}
+#sc{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.wrap{max-width:520px;margin:0 auto;padding:16px 16px 24px}
+h1{font-size:28px;margin:6px 0 2px}
+.sub{color:#9aa1ad;font-size:14px;margin-bottom:14px}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:14px}
+.day{position:relative;border:0;border-radius:12px;padding:9px 0;background:#1a1d24;color:#c9ced8;font:600 13px -apple-system,system-ui}
+.day.on{background:#4F46E5;color:#fff}
+.day.today::after{content:"";position:absolute;top:4px;right:6px;width:6px;height:6px;border-radius:3px;background:#fbbf24}
+.pb{height:8px;border-radius:4px;background:#232733;overflow:hidden;margin:4px 0 6px}
+.pb i{display:block;height:100%;background:#22c55e;transition:width .3s}
+.meta{color:#9aa1ad;font-size:13px;margin-bottom:12px}
+.card{background:#171a21;border-radius:16px;padding:6px 14px;margin-bottom:12px}
+.row{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid #232733}
+.row:last-child{border-bottom:0}
+.row .n{flex:1;min-width:0;word-break:break-word}
+.chk{flex:none;width:30px;height:30px;border-radius:15px;border:2px solid #4b5262;background:none;color:#fff;font-size:17px;display:flex;align-items:center;justify-content:center}
+.row.done .chk{background:#22c55e;border-color:#22c55e}
+.row.done .n{color:#6b7280;text-decoration:line-through}
+.empty{color:#9aa1ad;text-align:center;padding:26px 0}
+.add{display:flex;gap:8px;margin:12px 0}
+.add input{flex:1;min-width:0;background:#1a1d24;border:1px solid #2b303c;color:#fff;border-radius:12px;padding:12px;font-size:16px}
+.btn{border:0;border-radius:12px;padding:12px 16px;background:#4F46E5;color:#fff;font:600 15px -apple-system,system-ui}
+.btn.ghost{background:#1f2330;color:#c9ced8}
+.full{width:100%;margin-bottom:8px}
+.ic{flex:none;border:0;background:#232733;color:#c9ced8;width:34px;height:34px;border-radius:10px;font-size:16px}
+.ic.del{color:#f87171}
+label.al{display:flex;align-items:center;gap:8px;color:#c9ced8;font-size:14px;margin-bottom:6px}
+label.al input{width:20px;height:20px}
+nav{flex:none;display:flex;background:#141720;border-top:1px solid #232733;padding-bottom:max(4px,calc(env(safe-area-inset-bottom) - 16px))}
+nav button{flex:1;border:0;background:none;color:#8a91a0;padding:8px 0 4px;font:600 12px -apple-system,system-ui;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button b{font-size:20px}
+nav button.on{color:#fff}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#22c55e;color:#04150a;padding:10px 16px;border-radius:12px;font-weight:600;visibility:hidden}
+#toast.show{visibility:visible}
+</style></head><body>
+<div id="sc"><main class="wrap" id="app"></main></div>
+<nav><button id="t-do" data-tab="do"><b>✓</b>Bugün</button><button id="t-ed" data-tab="ed"><b>✎</b>Düzenle</button></nav>
+<div id="toast"></div>
+<script>
+const KEY="todo-v1",DN=["Pzt","Sal","Çar","Per","Cum","Cmt","Paz"],DL=["Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi","Pazar"];
+const DEF=["Kitap okumak","İngilizce çalışmak"];
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.days)S={days:DN.map(()=>DEF.slice()),done:{}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const dow=d=>(d.getDay()+6)%7;
+function weekId(d){const t=new Date(d);t.setHours(0,0,0,0);t.setDate(t.getDate()-dow(t));return t.getFullYear()+"-"+(t.getMonth()+1)+"-"+t.getDate()}
+let tab="do",sel=dow(new Date()),allDays=false;
+function cleanup(){const w=weekId(new Date());for(const k in S.done)if(!k.startsWith(w+"|"))delete S.done[k]}
+const dk=(d,i)=>weekId(new Date())+"|"+d+"|"+i;
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("show"),1400)}
+function daysBar(){const td=dow(new Date());return '<div class="days">'+DN.map((n,i)=>`<button class="day${i===sel?" on":""}${i===td?" today":""}" data-day="${i}">${n}</button>`).join("")+"</div>"}
+function render(){
+  cleanup();const sc=$("sc"),y=sc.scrollTop,list=S.days[sel];let h="";
+  if(tab==="do"){
+    const n=list.filter((_,i)=>S.done[dk(sel,i)]).length,tot=S.days.reduce((a,l)=>a+l.length,0),wd=Object.keys(S.done).length;
+    h+=`<h1>To Do</h1><div class="sub">${DL[sel]}${sel===dow(new Date())?" · bugün":""}</div>`+daysBar();
+    h+=`<div class="pb"><i style="width:${list.length?n/list.length*100:0}%"></i></div><div class="meta">Gün ${n} / ${list.length} · Bu hafta ${wd} / ${tot}</div>`;
+    h+=list.length?'<div class="card">'+list.map((t,i)=>{const d=S.done[dk(sel,i)];return `<div class="row${d?" done":""}"><span class="n">${esc(t)}</span><button class="chk" data-chk="${i}" aria-label="${d?"Geri al":"Yapıldı"}">${d?"✓":""}</button></div>`}).join("")+"</div>":'<div class="empty">Bu gün için bir şey yok.<br>Düzenle sekmesinden ekleyebilirsin.</div>';
+    if(n&&n===list.length)h+='<div class="empty">Bugün hepsi tamam 🎉</div>';
+  }else{
+    h+=`<h1>Düzenle</h1><div class="sub">${DL[sel]} listesi</div>`+daysBar();
+    h+=`<div class="add"><input id="nt" placeholder="Yeni görev (ör. 20 sayfa kitap)" enterkeyhint="done"><button class="btn" id="addb">Ekle</button></div><label class="al"><input type="checkbox" id="alld"${allDays?" checked":""}> Haftanın tüm günlerine ekle</label>`;
+    h+=list.length?'<div class="card">'+list.map((t,i)=>`<div class="row"><span class="n">${esc(t)}</span><button class="ic" data-up="${i}" aria-label="Yukarı">↑</button><button class="ic" data-ren="${i}" aria-label="Düzenle">✎</button><button class="ic del" data-del="${i}" aria-label="Sil">✕</button></div>`).join("")+"</div>":'<div class="empty">Liste boş.</div>';
+    h+=`<button class="btn ghost full" id="copy">Bu listeyi tüm günlere kopyala</button><button class="btn ghost full" id="reset">Bu haftanın tiklerini sıfırla</button>`;
+  }
+  $("app").innerHTML=h;sc.scrollTop=y;
+  $("t-do").classList.toggle("on",tab==="do");$("t-ed").classList.toggle("on",tab==="ed");
+}
+function addTask(){const v=$("nt").value.trim();if(!v)return;(allDays?S.days.map((_,i)=>i):[sel]).forEach(d=>S.days[d].push(v));save();render();toast(allDays?"Tüm günlere eklendi":"Eklendi");setTimeout(()=>$("nt")&&$("nt").focus(),0)}
+function shiftDone(d,from,to){const a=S.days[d].map((_,i)=>!!S.done[dk(d,i)]);const [x]=a.splice(from,1);if(to>=0)a.splice(to,0,x);S.days[d].forEach((_,i)=>delete S.done[dk(d,i)]);delete S.done[dk(d,a.length)];a.forEach((v,i)=>{if(v)S.done[dk(d,i)]=1})}
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b){if(e.target.id==="alld")allDays=e.target.checked;return}const d=b.dataset;
+  if(d.tab){tab=d.tab;render()}
+  else if(d.day){sel=+d.day;render()}
+  else if(d.chk){const k=dk(sel,+d.chk);if(S.done[k])delete S.done[k];else S.done[k]=1;save();render()}
+  else if(b.id==="addb")addTask();
+  else if(d.del){const i=+d.del;if(!confirm(`"${S.days[sel][i]}" silinsin mi?`))return;shiftDone(sel,i,-1);S.days[sel].splice(i,1);save();render()}
+  else if(d.up){const i=+d.up;if(i<1)return;shiftDone(sel,i,i-1);const l=S.days[sel];[l[i-1],l[i]]=[l[i],l[i-1]];save();render()}
+  else if(d.ren){const i=+d.ren,v=prompt("Görevi düzenle",S.days[sel][i]);if(v&&v.trim()){S.days[sel][i]=v.trim();save();render()}}
+  else if(b.id==="copy"){if(!confirm(DL[sel]+" listesi tüm günlere kopyalansın mı? Diğer günlerin listesi değişir."))return;S.days=S.days.map(()=>S.days[sel].slice());S.done={};save();render();toast("Kopyalandı")}
+  else if(b.id==="reset"){S.done={};save();render();toast("Sıfırlandı")}
+});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="nt")addTask()});
+document.addEventListener("gesturestart",e=>e.preventDefault());
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)render()});
+render();
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");
+</script></body></html>
